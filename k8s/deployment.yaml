@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: transactions-service
+  namespace: default
+  labels:
+    app: transactions-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: transactions-service
+  template:
+    metadata:
+      labels:
+        app: transactions-service
+    spec:
+      containers:
+        - name: transactions-service
+          # El pipeline reemplaza IMAGE_PLACEHOLDER por <usuario-dockerhub>/transactions-service:<sha>
+          image: IMAGE_PLACEHOLDER
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8085
+          env:
+            - name: SERVER_PORT
+              value: "8085"
+            # El mock de riesgo vive dentro de la misma app; con SERVER_PORT=8085
+            # hay que apuntarlo al puerto correcto (por defecto usa 8084).
+            - name: RISK_BASE_URL
+              value: "http://localhost:8085/mock/risk"
+            - name: JAVA_TOOL_OPTIONS
+              value: "-XX:MaxRAMPercentage=70"
+            - name: MONGODB_URI
+              valueFrom:
+                secretKeyRef:
+                  name: cosmos-mongo-secret
+                  key: mongo-uri
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8085
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8085
+            initialDelaySeconds: 60
+            periodSeconds: 15
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
