@@ -29,6 +29,9 @@ spec:
             # hay que apuntarlo al puerto correcto (por defecto usa 8084).
             - name: RISK_BASE_URL
               value: "http://localhost:8085/mock/risk"
+            # Crea los indices (@Indexed) en Cosmos al arrancar: necesarios para ORDER BY.
+            - name: SPRING_DATA_MONGODB_AUTO_INDEX_CREATION
+              value: "true"
             - name: JAVA_TOOL_OPTIONS
               value: "-XX:MaxRAMPercentage=70"
             - name: MONGODB_URI
